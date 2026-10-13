@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a0d13">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Workspace · ORGINTEL</title>
+  <meta name="description" content="The ORGINTEL governance workspace: sign in to score your organisation's quarterly KPIs, review risks and trends, draft evidence-backed policy actions, and check whether last quarter's actions worked.">
+
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+
+  <!-- Chart.js CDN for responsive executive visuals -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- SheetJS CDN for client-side Excel parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <!-- Custom CSS Design System -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Production theme, then motion layer (presentation only) -->
+  <link rel="stylesheet" href="css/app-theme.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/app-motion.css">
+</head>
+<body class="dark-theme">
+  <div id="app" class="app-layout">
+    <!-- Top Executive Header Bar (Tenant, Role & Quarter Switchers + SaaS Controls) -->
+    <header class="top-header" id="header-bar">
+      <!-- Injected by renderHeaderBar() -->
+    </header>
+
+    <!-- Main Workspace Container with Navigation Sidebar + Content Area -->
+    <div class="workspace-body">
+      <!-- Navigation Sidebar -->
+      <aside class="sidebar-nav">
+        <!-- Small screens only: opens the workspace list below -->
+        <button class="nav-mobile-toggle" id="nav-mobile-toggle" type="button" aria-expanded="false" aria-controls="main-nav-menu">
+          <i class="fas fa-bars" aria-hidden="true"></i>
+          <span class="nav-mobile-label">Menu</span>
+          <span class="nav-mobile-current" id="nav-mobile-current">Executive Dashboard</span>
+          <i class="fas fa-chevron-down nav-mobile-chevron" aria-hidden="true"></i>
+        </button>
+        <div class="nav-section-title">GOVERNANCE PLATFORM</div>
+        <nav class="nav-menu" id="main-nav-menu" aria-label="Workspaces">
+          <button class="nav-btn active" data-tab="dashboard" id="nav-dashboard">
+            <div class="nav-icon-pod"><i class="fas fa-chart-line"></i></div>
+            <span>Executive Dashboard</span>
+          </button>
+          <button class="nav-btn" data-tab="framework" id="nav-framework">
+            <div class="nav-icon-pod"><i class="fas fa-sitemap"></i></div>
+            <span>Sector Framework & KPIs</span>
+          </button>
+          <button class="nav-btn" data-tab="pipeline" id="nav-pipeline">
+            <div class="nav-icon-pod"><i class="fas fa-file-excel"></i></div>
+            <span>Quarterly Data Pipeline</span>
+          </button>
+          <button class="nav-btn" data-tab="ml-risk" id="nav-ml-risk">
+            <div class="nav-icon-pod"><i class="fas fa-microchip"></i></div>
+            <span>Risk &amp; Trends</span>
+          </button>
+          <button class="nav-btn" data-tab="ai-rag" id="nav-ai-rag">
+            <div class="nav-icon-pod"><i class="fas fa-brain"></i></div>
+            <span>GenAI Policy Copilot</span>
+          </button>
+          <button class="nav-btn" data-tab="action-board" id="nav-action-board">
+            <div class="nav-icon-pod"><i class="fas fa-check-circle"></i></div>
+            <span>Action & Impact Tracking</span>
+          </button>
+
+          <div class="nav-divider"></div>
+          <div class="nav-section-title">ENTERPRISE GOVERNANCE</div>
+
+          <button class="nav-btn" data-tab="automation" id="nav-automation">
+            <div class="nav-icon-pod"><i class="fas fa-bolt"></i></div>
+            <span>Automation &amp; Team</span>
+          </button>
+          <button class="nav-btn" data-tab="board-report" id="nav-board-report">
+            <div class="nav-icon-pod"><i class="fas fa-file-invoice"></i></div>
+            <span>Executive Board Report</span>
+          </button>
+          <button class="nav-btn" data-tab="audit-trail" id="nav-audit-trail">
+            <div class="nav-icon-pod"><i class="fas fa-clipboard-list"></i></div>
+            <span>Compliance Audit Trail</span>
+          </button>
+        </nav>
+
+        <!-- Current Tenant Summary Widget in Sidebar -->
+        <div class="sidebar-tenant-badge" id="sidebar-tenant-box">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Project Metadata Footer in Sidebar -->
+        <div class="sidebar-meta-box">
+          <a href="landing.html" style="display:flex;align-items:center;gap:6px;margin-top:12px;padding:7px 12px;border-radius:8px;background:rgba(76, 141, 255,0.07);border:1px solid rgba(76, 141, 255,0.18);color:#4c8dff;font-size:11px;font-weight:700;text-decoration:none;letter-spacing:0.5px;transition:all 0.3s" id="link-to-landing" onmouseover="this.style.background='rgba(76, 141, 255,0.14)'" onmouseout="this.style.background='rgba(76, 141, 255,0.07)'">
+            <i class="fas fa-arrow-left"></i> Back to Landing Page
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Dynamic Content Workspace -->
+      <main class="content-area" id="tab-content">
+        <!-- Dynamic Views Ingested via JS -->
+      </main>
+    </div>
+
+    <!-- App Bottom Status Footer -->
+    <footer class="app-footer">
+      <div class="footer-left">
+        <span>&copy; <span id="footer-year">2026</span> ORGINTEL &middot; v3.0</span>
+      </div>
+      <div class="footer-right">
+        <span id="footer-storage-note">Data is stored in this browser only</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Notification Tray Drawer Container -->
+  <div id="notification-tray" class="notification-drawer hidden">
+    <!-- Rendered dynamically -->
+  </div>
+
+  <!-- Global Modal Container for Onboarding, Settings, and Plans -->
+  <div id="global-modal-container" class="modal-overlay hidden">
+    <!-- Injected dynamically when modal is active -->
+  </div>
+
+  <!-- ES6 Modules Script Entry -->
+  <script type="module" src="main.js"></script>
+  <script type="module" src="modules/motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORGINTEL — Digital Governance Performance Assessment</title>
+  <meta name="description" content="ORGINTEL is a digital governance performance assessment platform. Connect your figures once: it collects them each quarter, scores performance across six areas, sends executives a written briefing and checks whether last quarter's actions worked.">
+  <meta name="theme-color" content="#0a0d13">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ORGINTEL — Digital Governance Performance Assessment">
+  <meta property="og:description" content="Connect your figures once. ORGINTEL scores governance performance every quarter, briefs your executives and checks whether last quarter's actions worked.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+
+  <style>
+    /* ==========================================================================
+       ORGINTEL landing — design tokens
+       ========================================================================== */
+    :root {
+      --ink: #0a0d13;
+      --ink-2: #131822;
+      --ink-3: #171c27;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-2: rgba(255, 255, 255, 0.14);
+      --text: #e9eef7;
+      --muted: #a3adc0;
+      --dim: #7f8ba3;
+      --accent: #4c8dff;
+      --accent-fill: #2f6bff;
+      --accent-soft: rgba(76, 141, 255, 0.12);
+      --ok: #2fbf8f;
+      --warn: #f2b84b;
+      --risk: #f0617a;
+
+      --serif: Arial, Helvetica, sans-serif;
+      --sans: Arial, Helvetica, sans-serif;
+      --mono: Arial, Helvetica, sans-serif;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+      --pad: clamp(20px, 5vw, 72px);
+      --max: 1280px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    ::selection { background: var(--accent); color: var(--ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+    .mono { font-family: var(--mono); font-feature-settings: 'tnum' 1, 'zero' 1; }
+    .eyebrow {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); display: inline-flex; align-items: center; gap: 10px;
+    }
+    .eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+    .display {
+      font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; line-height: 0.98;
+      font-size: clamp(40px, 6.2vw, 88px); text-wrap: balance;
+    }
+    .display em { font-style: italic; color: var(--accent); }
+    .lede { color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); max-width: 56ch; text-wrap: pretty; }
+    section { position: relative; }
+    .section-pad { padding: clamp(88px, 12vw, 176px) 0; }
+    .section-head { display: grid; gap: 22px; margin-bottom: clamp(40px, 6vw, 80px); }
+
+    /* Reveal on scroll */
+    [data-reveal] {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 80ms);
+    }
+    [data-reveal].in { opacity: 1; transform: none; }
+
+    /* Page-wide atmosphere: plotting-paper grid + grain */
+    .atmos { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+    .atmos::before {
+      content: ''; position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 96px 96px;
+      mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 0%, transparent 75%);
+      opacity: 0.55;
+    }
+    .atmos::after {
+      content: ''; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%;
+      left: calc(var(--mx, 50) * 1vw - 35vmax); top: calc(var(--my, 20) * 1vh - 35vmax);
+      background: radial-gradient(circle, rgba(76, 141, 255, 0.07), transparent 60%);
+      transition: left 1.2s var(--ease-out), top 1.2s var(--ease-out);
+    }
+
+    /* ==========================================================================
+       Buttons
+       ========================================================================== */
+    .btn {
+      --bx: 50%; --by: 50%;
+      position: relative; display: inline-flex; align-items: center; gap: 10px;
+      height: 52px; padding: 0 26px; border-radius: 999px;
+      font-weight: 600; font-size: 15px; letter-spacing: -0.005em; white-space: nowrap;
+      border: 1px solid transparent; cursor: pointer; overflow: hidden; isolation: isolate;
+      transition: transform 0.5s var(--ease-out), border-color 0.3s, color 0.3s, box-shadow 0.4s;
+    }
+    .btn i { font-size: 13px; transition: transform 0.5s var(--ease-out); }
+    .btn:hover i.fa-arrow-right { transform: translateX(4px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent-fill); color: #ffffff; }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0; z-index: -1;
+      background: radial-gradient(120px circle at var(--bx) var(--by), rgba(255, 255, 255, 0.75), transparent 70%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:hover { box-shadow: 0 12px 40px -8px rgba(76, 141, 255, 0.55); transform: translateY(-2px); }
+    .btn-ghost { border-color: var(--line-2); color: var(--text); background: rgba(255, 255, 255, 0.02); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .btn-sm { height: 40px; padding: 0 18px; font-size: 14px; }
+
+    /* ==========================================================================
+       Navigation
+       ========================================================================== */
+    .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 120; transform-origin: 0 50%; transform: scaleX(var(--page, 0)); background: var(--accent); }
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 110;
+      transition: transform 0.6s var(--ease-out), background 0.4s, border-color 0.4s;
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled { background: rgba(10, 13, 19, 0.78); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border-bottom-color: var(--line); }
+    .nav.hide { transform: translateY(-100%); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.16em; font-size: 14px; }
+    .brand svg { width: 32px; height: 32px; }
+    .brand .loop-arc { transform-origin: 32px 32px; animation: spin 40s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .nav-links { display: flex; gap: 34px; font-size: 14px; color: var(--muted); }
+    .nav-links a { position: relative; padding: 6px 0; transition: color 0.3s; }
+    .nav-links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: 100% 50%; transition: transform 0.5s var(--ease-out); }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); transform-origin: 0 50%; }
+    .nav-cta { display: flex; align-items: center; gap: 10px; }
+    .nav-signin { font-size: 14px; color: var(--muted); padding: 10px 14px; display: inline-flex; gap: 8px; align-items: center; transition: color 0.3s; }
+    .nav-signin:hover { color: var(--text); }
+    .nav-mobile-only { display: none; }
+    .nav-toggle { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-2); background: none; color: var(--text); cursor: pointer; }
+
+    /* ==========================================================================
+       Hero
+       ========================================================================== */
+    .hero { min-height: 100svh; display: flex; flex-direction: column; padding-top: 72px; overflow: hidden; }
+    .hero-copy { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-top: clamp(32px, 6vh, 80px); padding-bottom: 24px; position: relative; z-index: 2; transform: translateY(calc(var(--hero, 0) * -60px)); opacity: calc(1 - var(--hero, 0) * 1.4); }
+    .hero h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(54px, min(10.4vw, 17.5vh), 168px); line-height: 0.92; letter-spacing: -0.03em; margin: 26px 0 30px; }
+    .hero h1 .line { display: block; overflow: hidden; padding-bottom: 0.08em; }
+    .hero h1 .line > span { display: inline-block; transform: translateY(110%); animation: rise 1.2s var(--ease-out) forwards; animation-delay: calc(0.15s + var(--l) * 0.12s); }
+    .hero h1 em { font-style: italic; color: var(--accent); }
+    @keyframes rise { to { transform: none; } }
+    .fade-up { opacity: 0; transform: translateY(18px); animation: fadeUp 1s var(--ease-out) forwards; animation-delay: var(--d, 0.6s); }
+    @keyframes fadeUp { to { opacity: 1; transform: none; } }
+    .hero-row { display: flex; flex-wrap: wrap; gap: 28px 64px; align-items: flex-end; justify-content: space-between; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    /* Hero index chart */
+    .chart { position: relative; height: clamp(170px, 27vh, 300px); margin-top: auto; }
+    .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .chart .area { opacity: 0; animation: fadeIn 1.6s 1.6s forwards; }
+    .chart .trace { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.6s 0.7s var(--ease-io) forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .chart .pt { position: absolute; width: 0; height: 0; opacity: 0; animation: fadeIn 0.5s forwards; animation-delay: calc(0.9s + var(--k) * 0.2s); }
+    .chart .pt::before { content: ''; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); border: 1.5px solid var(--accent); }
+    .chart .q { position: absolute; bottom: 10px; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; color: var(--dim); white-space: nowrap; opacity: 0; animation: fadeIn 0.5s forwards; animation-delay: calc(0.9s + var(--k) * 0.2s); }
+    .chart .pt.key::before { left: -5px; top: -5px; width: 10px; height: 10px; background: var(--c); border-color: var(--c); box-shadow: 0 0 0 0 var(--c); animation: ping 2.4s infinite; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 60%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+    .chart .note { position: absolute; bottom: 20px; left: 0; transform: translateX(-50%); white-space: nowrap; font-family: var(--mono); font-size: 11px; line-height: 1.5; padding: 8px 12px; border-radius: 8px; background: rgba(19, 24, 34, 0.9); border: 1px solid var(--line-2); color: var(--muted); }
+    .chart .note b { display: block; color: var(--c); font-weight: 600; font-size: 13px; }
+    .chart .pt.dip .note { bottom: auto; top: 0; transform: translate(calc(-100% - 22px), -30%); }
+    .chart .pt.last .note { transform: translateX(calc(-100% + 22px)); }
+    .chart .q.first { transform: none; }
+    .chart .q.end { transform: translateX(-100%); }
+
+    /* Dimension ticker */
+    .ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; background: rgba(10, 13, 19, 0.7); position: relative; z-index: 2; }
+    .ticker-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { display: flex; align-items: center; gap: 14px; padding: 16px 34px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); border-right: 1px solid var(--line); white-space: nowrap; }
+    .ticker-item b { color: var(--text); font-weight: 500; }
+    .ticker-item .w { color: var(--accent); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
+    /* ==========================================================================
+       The Loop — pinned, scroll-scrubbed sequence
+       ========================================================================== */
+    .film { height: 560vh; }
+    .stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: clamp(24px, 5vw, 80px); align-items: center; padding: 88px var(--pad) 40px; max-width: 1440px; margin: 0 auto; }
+    .stage-copy { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: stretch; }
+    .rail { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0; min-height: 300px; }
+    .rail::before, .rail::after { content: ''; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 1px; background: var(--line-2); }
+    .rail::after { background: var(--accent); transform-origin: 50% 0; transform: scaleY(var(--film, 0)); }
+    .rail-dot { position: relative; z-index: 1; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); border: 1px solid var(--line-2); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s; }
+    .rail-dot.done { background: var(--accent); border-color: var(--accent); }
+    .rail-dot.on { box-shadow: 0 0 0 5px var(--accent-soft); }
+    .captions { position: relative; min-height: 320px; }
+    .cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; opacity: 0; transform: translateY(24px); transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out); pointer-events: none; }
+    .cap.on { opacity: 1; transform: none; pointer-events: auto; }
+    .cap.past { transform: translateY(-24px); }
+    .cap-num { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
+    .cap h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.02em; }
+    .cap h3 em { font-style: italic; color: var(--accent); }
+    .cap p { color: var(--muted); max-width: 40ch; font-size: clamp(15px, 1.15vw, 17px); }
+    .cap .tech { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--dim); text-transform: uppercase; }
+
+    .panel { position: relative; border: 1px solid var(--line-2); border-radius: 18px; background: linear-gradient(180deg, rgba(23, 28, 39, 0.9), rgba(14, 18, 25, 0.92)); box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.02) inset; transform: perspective(1600px) rotateY(calc(var(--tilt, 0) * -5deg)) rotateX(calc(var(--tilt, 0) * 2deg)); }
+    .panel-bar { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); text-transform: uppercase; }
+    .panel-bar .org { color: var(--text); }
+    .panel-bar .q { padding: 3px 9px; border: 1px solid var(--line-2); border-radius: 6px; transition: color 0.4s, border-color 0.4s; }
+    .panel-bar .q.flip { color: var(--ok); border-color: var(--ok); }
+    .panel-bar .state { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+    .panel-bar .state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--sc, var(--accent)); animation: blink 1.4s infinite; }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    .panel-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; padding: 22px 20px 24px; }
+
+    .rows { display: grid; gap: 4px; align-content: start; }
+    .row { display: grid; grid-template-columns: minmax(96px, 1.25fr) minmax(0, 1.2fr) 36px 16px; align-items: center; gap: 12px; padding: 11px 10px; border-radius: 10px; border: 1px solid transparent; opacity: 0; transform: translateX(-14px); transition: background 0.4s, border-color 0.4s; }
+    .row.flag { background: rgba(240, 97, 122, 0.07); border-color: rgba(240, 97, 122, 0.35); }
+    .row .name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row .name .s { display: none; }
+    .row .name small { display: block; font-family: var(--mono); font-size: 10px; color: var(--dim); font-weight: 400; }
+    .row .cell { position: relative; height: 22px; }
+    .row .raw { position: absolute; inset: 0; display: flex; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .row .bar { position: absolute; left: 0; right: 0; top: 8px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); overflow: hidden; opacity: 0; }
+    .row .bar i { display: block; height: 100%; width: 100%; border-radius: 3px; background: var(--c, var(--accent)); transform-origin: 0 50%; transform: scaleX(0); transition: background 0.4s; }
+    .row .score { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--text); opacity: 0; }
+    .row .check { font-size: 10px; color: var(--ok); opacity: 0; transform: scale(0.4); transition: color 0.3s; }
+    .row.flag .check { color: var(--risk); }
+
+    .side { display: grid; gap: 16px; align-content: start; }
+    .ring-box { position: relative; aspect-ratio: 1; max-width: 210px; width: 100%; margin: 0 auto; opacity: 0; }
+    .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-box circle { fill: none; stroke-width: 7; }
+    .ring-box .bg { stroke: rgba(255, 255, 255, 0.06); }
+    .ring-box .fg { stroke: var(--rc, var(--warn)); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke 0.5s; }
+    .ring-box .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+    .ring-box .val b { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 4vw, 58px); line-height: 1; letter-spacing: -0.02em; }
+    .ring-box .val span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; color: var(--muted); margin-top: 4px; }
+    .spark { position: relative; border-top: 1px solid var(--line); padding-top: 12px; opacity: 0; }
+    .spark-label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin-bottom: 6px; }
+    .spark svg { display: block; width: 100%; height: 56px; overflow: visible; }
+    .spark path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .spark .a { stroke: var(--muted); }
+    .spark .b { stroke: var(--risk); }
+    .spark .c { stroke: var(--ok); }
+    .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-family: var(--mono); font-size: 11px; border: 1px solid; white-space: nowrap; opacity: 0; transform: translateY(8px); }
+    .chip.risk { color: var(--risk); border-color: rgba(240, 97, 122, 0.4); background: rgba(240, 97, 122, 0.08); }
+    .chip.ok { color: var(--ok); border-color: rgba(47, 191, 143, 0.4); background: rgba(47, 191, 143, 0.08); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
+
+    .policy { position: absolute; right: -14px; bottom: -22px; width: min(360px, 78%); padding: 18px; border-radius: 14px; background: #171c27; border: 1px solid rgba(76, 141, 255, 0.35); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9), 0 0 60px -20px rgba(76, 141, 255, 0.35); opacity: 0; transform: translateY(40px) scale(0.96); transform-origin: 100% 100%; }
+    .policy-head { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    .policy-text { font-size: 13.5px; line-height: 1.55; min-height: 84px; color: var(--text); }
+    .policy-text::after { content: ''; display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: blink 0.9s steps(1) infinite; }
+    .policy.done .policy-text::after { display: none; }
+    .policy-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .stamp { padding: 4px 9px; border-radius: 6px; border: 1px solid var(--ok); color: var(--ok); letter-spacing: 0.1em; opacity: 0; transform: scale(1.6) rotate(-8deg); transition: opacity 0.25s, transform 0.5s var(--ease-out); }
+    .policy.done .stamp { opacity: 1; transform: rotate(-3deg); }
+    .scroll-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); opacity: calc(1 - var(--film, 0) * 12); display: flex; gap: 10px; align-items: center; }
+    .scroll-hint::after { content: ''; width: 1px; height: 22px; background: linear-gradient(var(--accent), transparent); animation: drip 1.6s infinite; }
+    @keyframes drip { 0% { transform: scaleY(0); transform-origin: 50% 0; } 50% { transform: scaleY(1); transform-origin: 50% 0; } 51% { transform-origin: 50% 100%; } 100% { transform: scaleY(0); transform-origin: 50% 100%; } }
+
+    /* ==========================================================================
+       Manifesto — words light up with scroll
+       ========================================================================== */
+    .manifesto p { font-family: var(--serif); font-size: clamp(32px, 5.4vw, 84px); line-height: 1.06; letter-spacing: -0.02em; max-width: 18ch; max-width: min(100%, 20em); }
+    .manifesto .w { opacity: 0.14; transition: opacity 0.35s linear, color 0.35s; }
+    .manifesto .w.lit { opacity: 1; }
+    .manifesto .w.hl.lit { color: var(--accent); font-style: italic; }
+
+    /* ==========================================================================
+       Capabilities bento
+       ========================================================================== */
+    .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
+    .tile {
+      --sx: 50%; --sy: 50%;
+      position: relative; grid-column: span 4; min-height: 340px; padding: 28px; border-radius: 20px;
+      background: var(--ink-2); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.6s var(--ease-out), border-color 0.4s, opacity 0.9s var(--ease-out);
+    }
+    .tile::before { content: ''; position: absolute; inset: 0; background: radial-gradient(420px circle at var(--sx) var(--sy), rgba(76, 141, 255, 0.11), transparent 60%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+    .tile:hover::before { opacity: 1; }
+    .tile:hover { border-color: rgba(76, 141, 255, 0.35); transform: translateY(-4px); }
+    .tile.wide { grid-column: span 8; }
+    .tile.half { grid-column: span 6; }
+    .tile-art { flex: 1; min-height: 150px; position: relative; margin: -6px -6px 22px; border-radius: 14px; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); overflow: hidden; }
+    .tile h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 8px; }
+    .tile p { color: var(--muted); font-size: 14.5px; max-width: 52ch; }
+    .tile .tag { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+
+    /* art: equaliser bars (OGPI) */
+    .art-bars { display: flex; align-items: flex-end; gap: 10px; padding: 22px; height: 100%; }
+    .art-bars i { flex: 1; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 20%, transparent)); height: var(--h); transform-origin: 50% 100%; animation: breathe 4s var(--ease-io) infinite; animation-delay: calc(var(--n) * -0.6s); }
+    @keyframes breathe { 50% { transform: scaleY(0.82); } }
+    .art-bars .sum { flex: 1.6; display: grid; place-content: center; text-align: center; height: 100%; border-left: 1px dashed var(--line-2); margin-left: 8px; }
+    .art-bars .sum b { font-family: var(--serif); font-weight: 400; font-size: 56px; line-height: 1; }
+    .art-bars .sum span { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.12em; }
+    /* art: anomaly scatter */
+    .art-scatter i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); opacity: 0.6; left: var(--x); top: var(--y); animation: drift 6s ease-in-out infinite; animation-delay: calc(var(--n) * -0.7s); }
+    .art-scatter i.out { background: var(--risk); opacity: 1; width: 9px; height: 9px; --c: var(--risk); animation: ping 2s infinite; }
+    .art-scatter::after { content: ''; position: absolute; left: 18%; top: 22%; width: 48%; height: 56%; border: 1px dashed var(--line-2); border-radius: 50%; animation: spin 40s linear infinite; }
+    @keyframes drift { 50% { transform: translate(4px, -5px); } }
+    /* art: typed copilot */
+    .art-type { padding: 20px; display: grid; gap: 10px; align-content: center; height: 100%; }
+    .art-type span { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), rgba(76, 141, 255, 0.15)); width: var(--w); transform-origin: 0 50%; animation: typeline 5s var(--ease-io) infinite; animation-delay: calc(var(--n) * 0.5s); opacity: 0.8; }
+    .art-type span:nth-child(even) { background: rgba(255, 255, 255, 0.12); }
+    @keyframes typeline { 0%, 8% { transform: scaleX(0); } 30%, 86% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+    /* art: audit log */
+    .art-log { padding: 16px 18px; font-family: var(--mono); font-size: 11px; color: var(--muted); height: 100%; overflow: hidden; mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 25%, #000 75%, transparent); }
+    .art-log ul { animation: logroll 14s linear infinite; }
+    .art-log li { padding: 5px 0; white-space: nowrap; display: flex; gap: 12px; }
+    .art-log li b { color: var(--ok); font-weight: 500; }
+    @keyframes logroll { to { transform: translateY(-50%); } }
+    /* art: report page */
+    .art-doc { display: grid; place-items: center; height: 100%; perspective: 800px; }
+    .art-doc .page { width: 46%; aspect-ratio: 0.74; background: #eef2f8; border-radius: 6px; padding: 12% 10%; display: grid; gap: 7%; align-content: start; transform: rotateX(18deg) rotateZ(-4deg); box-shadow: 0 30px 50px -18px rgba(0, 0, 0, 0.8); transition: transform 0.8s var(--ease-out); }
+    .tile:hover .art-doc .page { transform: rotateX(4deg) rotateZ(0deg) translateY(-6px); }
+    .art-doc .page span { height: 5px; border-radius: 3px; background: #c3ccdb; }
+    .art-doc .page span:first-child { width: 55%; height: 8px; background: #131822; }
+    .art-doc .page span.sig { width: 40%; margin-top: 26%; background: none; border-bottom: 1.5px solid #131822; height: 10px; }
+    /* art: roles */
+    .art-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px; height: 100%; align-content: center; }
+    .art-roles span { padding: 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; animation: seat 8s infinite; animation-delay: calc(var(--n) * 2s); }
+    @keyframes seat { 0%, 22% { border-color: var(--accent); color: var(--text); background: var(--accent-soft); } 28%, 100% { border-color: var(--line); color: var(--muted); background: none; } }
+
+    /* ==========================================================================
+       OGPI
+       ========================================================================== */
+    .ogpi-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+    .ogpi-left { position: sticky; top: 120px; display: grid; gap: 24px; }
+    .formula { font-family: var(--mono); font-size: 14px; color: var(--muted); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink-2); }
+    .formula b { color: var(--accent); font-weight: 500; }
+    .bands { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 11px; }
+    .bands span { padding: 6px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); color: var(--c); }
+    .dims { display: grid; border-top: 1px solid var(--line); }
+    .dim { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 20px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--line); }
+    .dim .wt { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+    .dim h4 { font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.1; letter-spacing: -0.01em; }
+    .dim .sc { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+    .dim p { grid-column: 2 / -1; color: var(--muted); font-size: 14px; }
+    .dim .meter { grid-column: 2 / -1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); margin-top: 8px; overflow: hidden; }
+    .dim .meter i { display: block; height: 100%; background: var(--c); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.6s var(--ease-out) 0.2s; }
+    .dim.in .meter i { transform: scaleX(var(--v)); }
+
+    /* ==========================================================================
+       Numbers
+       ========================================================================== */
+    .numbers { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .numbers .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .num { padding: clamp(36px, 5vw, 72px) 24px; border-left: 1px solid var(--line); }
+    .num:first-child { border-left: 0; padding-left: 0; }
+    .num b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(56px, 8vw, 120px); line-height: 0.9; letter-spacing: -0.03em; }
+    .num span { display: block; margin-top: 14px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+    /* ==========================================================================
+       Sectors
+       ========================================================================== */
+    .sectors { border-top: 1px solid var(--line); }
+    .sector { position: relative; display: grid; grid-template-columns: 60px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: clamp(20px, 2.6vw, 34px) 0; border-bottom: 1px solid var(--line); transition: padding 0.6s var(--ease-out), opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+    .sector::before { content: ''; position: absolute; inset: 0 calc(var(--pad) * -1); background: linear-gradient(90deg, var(--accent-soft), transparent 70%); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.7s var(--ease-out); z-index: -1; }
+    .sector:hover::before { transform: scaleX(1); }
+    .sector:hover { padding-left: 16px; }
+    .sector .no { font-family: var(--mono); font-size: 12px; color: var(--dim); }
+    .sector h4 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -0.02em; transition: color 0.4s; }
+    .sector:hover h4 { color: var(--accent); }
+    .sector p { color: var(--muted); font-size: 15px; }
+
+    /* ==========================================================================
+       Roles
+       ========================================================================== */
+    .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .role { padding: 26px; border-radius: 18px; border: 1px solid var(--line); background: var(--ink-2); display: grid; gap: 14px; align-content: start; transition: transform 0.6s var(--ease-out), border-color 0.4s, opacity 0.9s var(--ease-out); }
+    .role:hover { transform: translateY(-6px); border-color: var(--line-2); }
+    .role .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); transition: transform 0.6s var(--ease-out); }
+    .role:hover .ico { transform: rotate(-8deg) scale(1.08); }
+    .role h4 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .role p { color: var(--muted); font-size: 14px; }
+    .role .sees { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); padding-top: 14px; border-top: 1px solid var(--line); }
+
+    /* ==========================================================================
+       Pricing
+       ========================================================================== */
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+    .plan { --sx: 50%; --sy: 0%; position: relative; padding: 32px; border-radius: 20px; border: 1px solid var(--line); background: var(--ink-2); display: flex; flex-direction: column; gap: 22px; overflow: hidden; transition: transform 0.6s var(--ease-out), border-color 0.4s, opacity 0.9s var(--ease-out); }
+    .plan::before { content: ''; position: absolute; inset: 0; background: radial-gradient(380px circle at var(--sx) var(--sy), rgba(76, 141, 255, 0.1), transparent 60%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+    .plan:hover::before { opacity: 1; }
+    .plan:hover { transform: translateY(-6px); border-color: var(--line-2); }
+    .plan.pop { border-color: rgba(76, 141, 255, 0.5); background: linear-gradient(180deg, rgba(76, 141, 255, 0.07), var(--ink-2) 45%); }
+    .plan .flagp { position: absolute; top: 18px; right: 18px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #ffffff; background: var(--accent-fill); padding: 4px 10px; border-radius: 999px; }
+    .plan h4 { font-size: 15px; font-weight: 600; }
+    .plan .desc { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .plan .price { font-family: var(--serif); font-size: 64px; line-height: 1; letter-spacing: -0.02em; }
+    .plan .price small { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+    .plan ul { display: grid; gap: 11px; font-size: 14px; flex: 1; }
+    .plan li { display: flex; gap: 12px; align-items: baseline; }
+    .plan li i { font-size: 11px; color: var(--ok); width: 12px; }
+    .plan li.off { color: var(--dim); }
+    .plan li.off i { color: var(--dim); }
+    .plan .btn { justify-content: center; width: 100%; }
+
+    /* ==========================================================================
+       Closing CTA + footer
+       ========================================================================== */
+    .closing { text-align: center; overflow: hidden; }
+    .closing .ring-deco { position: absolute; left: 50%; top: 50%; width: min(120vw, 1100px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 1px solid var(--line); pointer-events: none; }
+    .closing .ring-deco::before, .closing .ring-deco::after { content: ''; position: absolute; inset: 12%; border-radius: 50%; border: 1px dashed var(--line); animation: spin 90s linear infinite; }
+    .closing .ring-deco::after { inset: 26%; border-style: solid; border-color: transparent; border-top-color: var(--accent); opacity: 0.6; animation-duration: 18s; }
+    .closing h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(48px, 9vw, 144px); line-height: 0.94; letter-spacing: -0.03em; position: relative; }
+    .closing h2 em { font-style: italic; color: var(--accent); }
+    .closing .lede { margin: 28px auto 36px; position: relative; }
+    .closing .hero-actions { justify-content: center; position: relative; }
+    .closing .fine { margin-top: 26px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); position: relative; }
+
+    footer { border-top: 1px solid var(--line); padding: 64px 0 36px; font-size: 14px; }
+    .foot { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; }
+    .foot p { color: var(--muted); max-width: 36ch; margin-top: 16px; }
+    .foot h5 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 500; margin-bottom: 16px; }
+    .foot li { margin-bottom: 10px; }
+    .foot li a { color: var(--muted); transition: color 0.3s; }
+    .foot li a:hover { color: var(--accent); }
+    .foot-bottom { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.04em; }
+    .wordmark { font-family: var(--serif); font-size: clamp(80px, 21vw, 340px); line-height: 0.8; letter-spacing: -0.04em; text-align: center; color: rgba(255, 255, 255, 0.035); margin-top: 48px; user-select: none; overflow: hidden; }
+
+    /* ==========================================================================
+       Responsive
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .tile, .tile.wide, .tile.half { grid-column: span 6; }
+      .roles { grid-template-columns: repeat(2, 1fr); }
+      .plans { grid-template-columns: 1fr; max-width: 560px; }
+      .ogpi-grid { grid-template-columns: 1fr; }
+      .ogpi-left { position: static; }
+      .foot { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .nav-links, .nav-signin { display: none; }
+      .nav-toggle { display: inline-grid; place-items: center; }
+      .nav.open .nav-links { display: flex; flex-direction: column; gap: 4px; position: absolute; top: 72px; left: 0; right: 0; padding: 12px var(--pad) 24px; background: var(--ink); border-bottom: 1px solid var(--line); font-size: 18px; }
+      .nav.open .nav-links a { display: block; padding: 12px 0; }
+      .nav.open .nav-links a::after { display: none; }
+      .nav.open .nav-mobile-only { display: block; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+      .chart .pt.last .note { transform: translateX(calc(-100% + 8px)); }
+      .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 18px; padding: 80px var(--pad) 28px; align-items: start; }
+      .rail, .panel-bar .demo, .row .name .l { display: none; }
+      .panel-bar { padding: 12px 14px; gap: 10px; white-space: nowrap; }
+      .stage-copy { grid-template-columns: minmax(0, 1fr); }
+      .panel-bar .org { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      .panel { min-width: 0; }
+      .captions { min-height: 176px; }
+      .cap { justify-content: flex-start; gap: 10px; }
+      .cap .tech { display: none; }
+      .panel { transform: none; align-self: start; }
+      .panel-body { grid-template-columns: 1fr; gap: 12px; padding: 12px 12px 16px; }
+      .row { padding: 6px 8px; grid-template-columns: minmax(84px, 0.9fr) minmax(0, 1.2fr) 36px 14px; gap: 8px; }
+      .row .name small { display: none; }
+      .row .name .s { display: inline; }
+      .side { grid-template-columns: 96px 1fr; align-items: center; gap: 14px; }
+      .ring-box .val b { font-size: 26px; }
+      .ring-box .val span { display: none; }
+      .chips { grid-column: 1 / -1; }
+      .policy { right: 8px; bottom: -10px; width: 88%; padding: 14px; }
+      .policy-text { font-size: 12.5px; min-height: 76px; }
+      .numbers .wrap { grid-template-columns: 1fr 1fr; }
+      .num:nth-child(3) { border-left: 0; padding-left: 0; }
+      .num:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .sector { grid-template-columns: 36px 1fr; }
+      .sector p { grid-column: 2; }
+      .chart .note { font-size: 10px; padding: 6px 9px; }
+      .chart .q:not(.keep) { display: none; }
+    }
+    @media (max-width: 640px) {
+      .tile, .tile.wide, .tile.half { grid-column: 1 / -1; min-height: 300px; }
+      .roles { grid-template-columns: 1fr; }
+      .foot { grid-template-columns: 1fr; }
+      .hero-actions .btn { flex: 1; justify-content: center; }
+      .nav-cta .btn span.long { display: none; }
+      .dim { grid-template-columns: 44px minmax(0, 1fr) auto; }
+    }
+    /* ---------- Arial type system: headline weight and sizes tuned for a sans face ---------- */
+    .display, .hero h1, .cap h3, .manifesto p, .dim h4, .sector h4, .closing h2, .num b, .plan .price,
+    .ring-box .val b, .art-bars .sum b, .wordmark { font-weight: 700; letter-spacing: -0.04em; }
+    .hero h1 { font-size: clamp(46px, min(9vw, 15.5vh), 144px); line-height: 0.98; }
+    .display { font-size: clamp(34px, 5vw, 72px); line-height: 1.04; }
+    .cap h3 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.06; }
+    .manifesto p { font-size: clamp(28px, 4.6vw, 70px); line-height: 1.1; }
+    .closing h2 { font-size: clamp(42px, 7.6vw, 120px); line-height: 1; }
+    .dim h4 { font-size: clamp(20px, 2.1vw, 28px); }
+    .sector h4 { font-size: clamp(22px, 2.9vw, 42px); }
+    .num b { font-size: clamp(48px, 7vw, 104px); }
+    .plan .price { font-size: 52px; }
+    .wordmark { font-size: clamp(60px, 15.5vw, 250px); line-height: 0.85; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      html { scroll-behavior: auto; }
+      [data-reveal] { opacity: 1; transform: none; }
+      .manifesto .w { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="atmos" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <!-- NAVIGATION -->
+  <nav class="nav" id="main-nav" aria-label="Main navigation">
+    <div class="wrap nav-inner">
+      <a href="#home" class="brand" aria-label="ORGINTEL home">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="og-nav" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fbf8f"/><stop offset="1" stop-color="#4c8dff"/></linearGradient></defs><g fill="none" stroke-width="6.5" stroke-linecap="round" class="loop-arc"><path d="M37.44 11.72A21 21 0 0 1 46.85 17.15" stroke="#ffffff" stroke-opacity="0.26"/><path d="M52.28 26.56A21 21 0 0 1 52.28 37.44" stroke="#ffffff" stroke-opacity="0.38"/><path d="M46.85 46.85A21 21 0 0 1 37.44 52.28" stroke="#ffffff" stroke-opacity="0.52"/><path d="M26.56 52.28A21 21 0 0 1 17.15 46.85" stroke="#ffffff" stroke-opacity="0.66"/><path d="M11.72 37.44A21 21 0 0 1 11.72 26.56" stroke="#ffffff" stroke-opacity="0.82"/><path d="M17.15 17.15A21 21 0 0 1 26.56 11.72" stroke="url(#og-nav)"/></g><circle cx="32" cy="32" r="6.5" fill="url(#og-nav)"/></svg>
+        ORGINTEL
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#features">Capabilities</a></li>
+        <li><a href="#ogpi">OGPI</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li class="nav-mobile-only"><a href="index.html?auth=signin" id="nav-signin-mobile"><i class="fas fa-arrow-right-to-bracket"></i> Sign in</a></li>
+      </ul>
+      <div class="nav-cta">
+        <a href="index.html?auth=signin" class="nav-signin" id="nav-signin"><i class="fas fa-arrow-right-to-bracket"></i> Sign in</a>
+        <a href="index.html" class="btn btn-primary btn-sm" id="nav-launch">Launch <span class="long">platform</span> <i class="fas fa-arrow-right"></i></a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="wrap hero-copy">
+      <div class="eyebrow fade-up" style="--d:0.1s">Digital governance performance assessment</div>
+      <h1>
+        <span class="line"><span style="--l:0">Governance</span></span>
+        <span class="line"><span style="--l:1">you can <em>prove.</em></span></span>
+      </h1>
+      <div class="hero-row">
+        <p class="lede fade-up" style="--d:0.7s">Connect your figures once. ORGINTEL collects them every quarter, scores governance performance across six areas, sends your executives a written briefing, and checks whether last quarter's actions actually worked.</p>
+        <div class="hero-actions fade-up" style="--d:0.85s">
+          <a href="index.html?auth=signup" class="btn btn-primary" id="hero-cta-primary">Start free <i class="fas fa-arrow-right"></i></a>
+          <a href="#how-it-works" class="btn btn-ghost" id="hero-cta-watch">See the loop <i class="fas fa-arrow-down"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- The index line: a dip, then a verified recovery. Built by script from demo data. -->
+    <div class="chart" id="hero-chart" aria-label="Demo OGPI trend: a drop to 72.4 in Q2 2026 followed by a verified recovery to 86.0 in Q3 2026" role="img">
+      <svg aria-hidden="true">
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#4c8dff" stop-opacity="0.22"/>
+            <stop offset="1" stop-color="#4c8dff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path class="area" fill="url(#areaFill)"/>
+        <path class="trace" pathLength="1"/>
+      </svg>
+    </div>
+
+    <div class="ticker" aria-label="The six governance dimensions and their weights">
+      <div class="ticker-track" id="ticker"></div>
+    </div>
+  </section>
+
+  <!-- THE LOOP: pinned scroll sequence -->
+  <section class="film" id="how-it-works" aria-label="How the quarterly governance loop works">
+    <div class="stage" id="stage">
+      <div class="stage-copy">
+        <div class="rail" aria-hidden="true">
+          <span class="rail-dot"></span><span class="rail-dot"></span><span class="rail-dot"></span><span class="rail-dot"></span><span class="rail-dot"></span>
+        </div>
+        <div class="captions">
+          <article class="cap on">
+            <span class="cap-num">01 &mdash; Collect</span>
+            <h3>Connect once. <em>Figures arrive on their own.</em></h3>
+            <p>Link the spreadsheet your teams already keep, or let HR and finance systems send figures through the data API. Excel and PDF upload still work. Every value is range-checked before it counts.</p>
+            <span class="tech">Linked sheet &middot; Data API &middot; Excel &middot; PDF</span>
+          </article>
+          <article class="cap">
+            <span class="cap-num">02 &mdash; Score</span>
+            <h3>Six dimensions. <em>One index.</em></h3>
+            <p>Each KPI is normalised to 0&ndash;100 and weighted for your sector. The result is the OGPI: a single number a board can track.</p>
+            <span class="tech">Deterministic &middot; sector-weighted</span>
+          </article>
+          <article class="cap">
+            <span class="cap-num">03 &mdash; Detect</span>
+            <h3>See the risk <em>before</em> quarter-end.</h3>
+            <p>Outlier checks flag the figure that does not fit its own history, and a delivery-risk score shows where slippage is building.</p>
+            <span class="tech">Outlier checks &middot; risk scores &middot; forecasts</span>
+          </article>
+          <article class="cap">
+            <span class="cap-num">04 &mdash; Recommend</span>
+            <h3>Policy with its <em>evidence attached.</em></h3>
+            <p>The copilot drafts a corrective action grounded in your verified KPI data and policy documents, ready for approval.</p>
+            <span class="tech">RAG &middot; Gemini or OpenAI &middot; offline fallback</span>
+          </article>
+          <article class="cap">
+            <span class="cap-num">05 &mdash; Verify</span>
+            <h3>Next quarter, <em>check the work.</em></h3>
+            <p>Every approved action is checked automatically against the following quarter's figures and marked improved, unchanged or worsened.</p>
+            <span class="tech">Automatic closed-loop verification</span>
+          </article>
+        </div>
+      </div>
+
+      <div class="panel" aria-hidden="true">
+        <div class="panel-bar">
+          <span class="org">CloudScale Technologies</span>
+          <span class="q" id="f-q">2026 &middot; Q2</span>
+          <span class="demo">Demo data</span>
+          <span class="state" id="f-state">Ingesting</span>
+        </div>
+        <div class="panel-body">
+          <div class="rows" id="f-rows"></div>
+          <div class="side">
+            <div class="ring-box" id="f-ring">
+              <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" pathLength="100"/></svg>
+              <div class="val"><b id="f-ogpi">0.0</b><span>OGPI</span></div>
+            </div>
+            <div class="spark" id="f-spark">
+              <div class="spark-label"><span>OGPI &middot; 11 quarters</span><span id="f-spark-tag">trend</span></div>
+              <svg><path class="a" pathLength="1"/><path class="b" pathLength="1"/><path class="c" pathLength="1"/></svg>
+            </div>
+            <div class="chips">
+              <span class="chip risk" id="f-chip-risk"><i class="fas fa-triangle-exclamation"></i> Delivery slip risk 78.4%</span>
+              <span class="chip ok" id="f-chip-ok"><i class="fas fa-check"></i> +13.6 pts verified</span>
+            </div>
+          </div>
+        </div>
+        <div class="policy" id="f-policy">
+          <div class="policy-head"><i class="fas fa-brain"></i> GenAI Policy Copilot</div>
+          <div class="policy-text" id="f-policy-text"></div>
+          <div class="policy-foot"><span>ACT-2026-001 &middot; evidence: Q2 KPI data</span><span class="stamp">Approved</span></div>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true">Scroll</div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="manifesto section-pad">
+    <div class="wrap">
+      <p id="manifesto">Most boards approve a fix and never find out whether it worked. *ORGINTEL* *closes* *the* *loop.*</p>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="section-pad" id="features" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Capabilities</span>
+        <h2 class="display" data-reveal style="--i:1">Nine workspaces,<br><em>one source of truth.</em></h2>
+      </div>
+      <div class="bento">
+        <article class="tile wide" data-reveal>
+          <div class="tile-art"><div class="art-bars">
+            <i style="--h:66%;--c:#f2b84b;--n:0"></i><i style="--h:73%;--c:#f2b84b;--n:1"></i><i style="--h:71%;--c:#f2b84b;--n:2"></i><i style="--h:75%;--c:#f2b84b;--n:3"></i><i style="--h:76%;--c:#f2b84b;--n:4"></i><i style="--h:77%;--c:#f2b84b;--n:5"></i>
+            <div class="sum"><b>72.4</b><span>OGPI / 100</span></div>
+          </div></div>
+          <span class="tag">Executive dashboard</span>
+          <h3>OGPI scoring engine</h3>
+          <p>Six weighted dimensions roll up into one index, with quarter-on-quarter change, a benchmark line and every reported quarter behind each number.</p>
+        </article>
+        <article class="tile" data-reveal style="--i:1">
+          <div class="tile-art art-scatter">
+            <i style="--x:28%;--y:42%;--n:0"></i><i style="--x:36%;--y:55%;--n:1"></i><i style="--x:44%;--y:38%;--n:2"></i><i style="--x:40%;--y:62%;--n:3"></i><i style="--x:52%;--y:50%;--n:4"></i><i style="--x:33%;--y:34%;--n:5"></i><i style="--x:48%;--y:66%;--n:6"></i><i style="--x:57%;--y:40%;--n:7"></i><i style="--x:25%;--y:58%;--n:8"></i>
+            <i class="out" style="--x:82%;--y:20%"></i>
+          </div>
+          <span class="tag">ML anomaly &amp; risk</span>
+          <h3>Outliers, found early</h3>
+          <p>Outlier checks isolate the quarter that doesn't fit. A delivery-risk score shows which measures are driving it.</p>
+        </article>
+        <article class="tile" data-reveal>
+          <div class="tile-art"><div class="art-type">
+            <span style="--w:86%;--n:0"></span><span style="--w:64%;--n:1"></span><span style="--w:92%;--n:2"></span><span style="--w:48%;--n:3"></span><span style="--w:72%;--n:4"></span>
+          </div></div>
+          <span class="tag">GenAI policy copilot</span>
+          <h3>Grounded recommendations</h3>
+          <p>Retrieval-augmented drafting over your verified KPIs and policy documents. Bring your own Gemini or OpenAI key, or run on the built-in fallback.</p>
+        </article>
+        <article class="tile" data-reveal style="--i:1">
+          <div class="tile-art"><div class="art-doc"><div class="page"><span></span><span></span><span style="width:82%"></span><span style="width:90%"></span><span style="width:60%"></span><span class="sig"></span></div></div></div>
+          <span class="tag">AI reporting</span>
+          <h3>Briefings that write and send themselves</h3>
+          <p>When a quarter's figures are complete, an executive briefing is written from them and emailed to the people you choose. The print-ready board pack and CSV export are one click away.</p>
+        </article>
+        <article class="tile" data-reveal style="--i:2">
+          <div class="tile-art"><div class="art-log"><ul>
+            <li><b>09:14</b> pipeline.ingest &middot; Q2 workbook</li><li><b>09:15</b> validation.pass &middot; 24 KPIs</li><li><b>09:21</b> sheet.sync &middot; 24 values</li><li><b>10:02</b> copilot.query &middot; attrition</li><li><b>10:07</b> action.approve &middot; ACT-2026-001</li><li><b>10:30</b> report.export &middot; board brief</li>
+            <li><b>09:14</b> pipeline.ingest &middot; Q2 workbook</li><li><b>09:15</b> validation.pass &middot; 24 KPIs</li><li><b>09:21</b> sheet.sync &middot; 24 values</li><li><b>10:02</b> copilot.query &middot; attrition</li><li><b>10:07</b> action.approve &middot; ACT-2026-001</li><li><b>10:30</b> report.export &middot; board brief</li>
+          </ul></div></div>
+          <span class="tag">Compliance audit trail</span>
+          <h3>Every change, on the record</h3>
+          <p>Uploads, syncs, framework edits and action changes are logged with who and when, and sealed in a chain so an edited or deleted entry is detectable.</p>
+        </article>
+        <article class="tile half" data-reveal>
+          <div class="tile-art"><div class="art-roles">
+            <span style="--n:0"><i class="fas fa-user-tie"></i> HR Manager</span><span style="--n:1"><i class="fas fa-chart-pie"></i> Business Analyst</span><span style="--n:2"><i class="fas fa-shield-halved"></i> Governance Officer</span><span style="--n:3"><i class="fas fa-clipboard-check"></i> Compliance Auditor</span>
+          </div></div>
+          <span class="tag">Team &amp; roles</span>
+          <h3>The right view for each seat</h3>
+          <p>Invite colleagues into your organisation in one of four governance roles. The server enforces what each role can change, and organisations never see each other's data.</p>
+        </article>
+        <article class="tile half" data-reveal style="--i:1">
+          <div class="tile-art"><div class="art-bars">
+            <i style="--h:40%;--c:#56637c;--n:0"></i><i style="--h:52%;--c:#56637c;--n:1"></i><i style="--h:46%;--c:#56637c;--n:2"></i><i style="--h:70%;--c:#2fbf8f;--n:3"></i><i style="--h:82%;--c:#2fbf8f;--n:4"></i><i style="--h:88%;--c:#2fbf8f;--n:5"></i>
+          </div></div>
+          <span class="tag">Action &amp; impact tracking</span>
+          <h3>What-if, then what-happened</h3>
+          <p>Simulate a policy before you commit, convert it to a tracked action, and compare projected against measured recovery next quarter.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="numbers" aria-label="Platform at a glance">
+    <div class="wrap">
+      <div class="num" data-reveal><b data-count="6">6</b><span>Governance dimensions</span></div>
+      <div class="num" data-reveal style="--i:1"><b data-count="24">24</b><span>KPIs per quarter</span></div>
+      <div class="num" data-reveal style="--i:2"><b data-count="4">4</b><span>Team roles</span></div>
+      <div class="num" data-reveal style="--i:3"><b data-count="5">5</b><span>Sector profiles</span></div>
+    </div>
+  </section>
+
+  <!-- OGPI -->
+  <section class="section-pad" id="ogpi">
+    <div class="wrap ogpi-grid">
+      <div class="ogpi-left">
+        <span class="eyebrow" data-reveal>The index</span>
+        <h2 class="display" data-reveal style="--i:1">One number.<br><em>Six reasons.</em></h2>
+        <p class="lede" data-reveal style="--i:2">The Overall Governance Performance Index is a weighted sum of six dimension scores. No questionnaires and no opinions, only arithmetic you can audit.</p>
+        <div class="formula" data-reveal style="--i:3">OGPI = <b>&Sigma;</b> weight<sub>i</sub> &times; score<sub>i</sub> &nbsp;&middot;&nbsp; 0&ndash;100</div>
+        <div class="bands" data-reveal style="--i:4">
+          <span style="--c:var(--ok)">&ge; 80 healthy</span><span style="--c:var(--warn)">65&ndash;79 watch</span><span style="--c:var(--risk)">&lt; 65 at risk</span>
+        </div>
+      </div>
+      <div class="dims" id="dims"></div>
+    </div>
+  </section>
+
+  <!-- SECTORS -->
+  <section class="section-pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Sector profiles</span>
+        <h2 class="display" data-reveal style="--i:1">Weighted for the<br><em>risks you carry.</em></h2>
+      </div>
+      <div class="sectors">
+        <div class="sector" data-reveal><span class="no">01</span><h4>Technology &amp; SaaS</h4><p>Sensitive to attrition and unresolved security vulnerabilities.</p></div>
+        <div class="sector" data-reveal><span class="no">02</span><h4>Healthcare &amp; Life Sciences</h4><p>Compliance and service-level adherence carry the most weight.</p></div>
+        <div class="sector" data-reveal><span class="no">03</span><h4>Financial Services</h4><p>Regulatory breaches and budget variance move the index hardest.</p></div>
+        <div class="sector" data-reveal><span class="no">04</span><h4>Manufacturing &amp; Logistics</h4><p>Operational velocity and supply-chain SLAs come first.</p></div>
+        <div class="sector" data-reveal><span class="no">05</span><h4>Higher Education &amp; Public Sector</h4><p>Diversity, training and strategic follow-through lead.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="section-pad" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Who it's for</span>
+        <h2 class="display" data-reveal style="--i:1">Four seats<br><em>at the table.</em></h2>
+      </div>
+      <div class="roles">
+        <article class="role" data-reveal><div class="ico"><i class="fas fa-user-tie"></i></div><h4>HR Manager</h4><p>Watch attrition, retention and training hours, and see how people metrics move the whole index.</p><span class="sees">People &amp; HR dimension</span></article>
+        <article class="role" data-reveal style="--i:1"><div class="ico"><i class="fas fa-chart-pie"></i></div><h4>Business Analyst</h4><p>Own the KPI framework and the quarterly pipeline, from upload through validation to scores.</p><span class="sees">Framework &middot; pipeline &middot; ML</span></article>
+        <article class="role" data-reveal style="--i:2"><div class="ico"><i class="fas fa-shield-halved"></i></div><h4>Chief Governance Officer</h4><p>Approve corrective actions, brief the board, and see whether last quarter's decisions paid off.</p><span class="sees">Dashboard &middot; actions &middot; board report</span></article>
+        <article class="role" data-reveal style="--i:3"><div class="ico"><i class="fas fa-clipboard-check"></i></div><h4>Compliance Auditor</h4><p>Trace any number back to its source file, and any decision back to who made it and when.</p><span class="sees">Audit trail</span></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="section-pad" id="pricing" style="padding-top:0">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Pricing</span>
+        <h2 class="display" data-reveal style="--i:1">Start free.<br><em>Scale when it's proven.</em></h2>
+      </div>
+      <div class="plans">
+        <article class="plan" data-reveal>
+          <div><h4>Starter Pilot</h4><p class="desc">For small teams evaluating a governance framework.</p></div>
+          <div class="price">&#8377;0<small>/ month</small></div>
+          <ul>
+            <li><i class="fas fa-check"></i> 1 organisation tenant</li>
+            <li><i class="fas fa-check"></i> Standard sector frameworks</li>
+            <li><i class="fas fa-check"></i> Excel and CSV ingestion</li>
+            <li><i class="fas fa-check"></i> Outlier detection on every measure</li>
+            <li class="off"><i class="fas fa-minus"></i> Live LLM reasoning</li>
+            <li class="off"><i class="fas fa-minus"></i> Board PDF exports</li>
+          </ul>
+          <a href="index.html?auth=signup" class="btn btn-ghost" id="plan-starter">Get started free</a>
+        </article>
+        <article class="plan pop" data-reveal style="--i:1">
+          <span class="flagp">Recommended</span>
+          <div><h4>Professional</h4><p class="desc">For organisations that need quarterly predictive modelling.</p></div>
+          <div class="price">&#8377;499<small>/ month</small></div>
+          <ul>
+            <li><i class="fas fa-check"></i> Up to 5 organisations</li>
+            <li><i class="fas fa-check"></i> Fully customisable KPI master</li>
+            <li><i class="fas fa-check"></i> Excel and PDF pipeline</li>
+            <li><i class="fas fa-check"></i> Delivery and workforce risk scores</li>
+            <li><i class="fas fa-check"></i> GenAI evidence recommendations</li>
+            <li class="off"><i class="fas fa-minus"></i> Multi-tier RBAC and audit trail</li>
+          </ul>
+          <a href="index.html?auth=signup" class="btn btn-primary" id="plan-professional">Choose Professional <i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="plan" data-reveal style="--i:2">
+          <div><h4>Enterprise Cloud</h4><p class="desc">Complete governance, live AI with your own keys, and compliance.</p></div>
+          <div class="price">&#8377;1,499<small>/ month</small></div>
+          <ul>
+            <li><i class="fas fa-check"></i> Unlimited organisations and departments</li>
+            <li><i class="fas fa-check"></i> Sector-tailored recommendation engine</li>
+            <li><i class="fas fa-check"></i> Bring-your-own-key Gemini or OpenAI</li>
+            <li><i class="fas fa-check"></i> Closed-loop intervention ROI tracker</li>
+            <li><i class="fas fa-check"></i> Real-time range validation audit</li>
+            <li><i class="fas fa-check"></i> Audit trail and board PDF exports</li>
+          </ul>
+          <a href="index.html?auth=signup" class="btn btn-ghost" id="plan-enterprise">Choose Enterprise</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="closing section-pad">
+    <div class="ring-deco" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 data-reveal>Close the loop<br><em>this quarter.</em></h2>
+      <p class="lede" data-reveal style="--i:1">Load the demo organisation, walk the four-phase tour, and see a full quarter governed end to end.</p>
+      <div class="hero-actions" data-reveal style="--i:2">
+        <a href="index.html" class="btn btn-primary" id="cta-launch-btn">Launch ORGINTEL <i class="fas fa-arrow-right"></i></a>
+        <a href="index.html?guide=true" class="btn btn-ghost" id="cta-explore-btn">Take the guided tour</a>
+      </div>
+      <p class="fine" data-reveal style="--i:3">Free tier &middot; Runs in your browser &middot; Demo data included</p>
+    </div>
+  </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <div>
+          <a href="#home" class="brand">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="og-foot" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2fbf8f"/><stop offset="1" stop-color="#4c8dff"/></linearGradient></defs><g fill="none" stroke-width="6.5" stroke-linecap="round"><path d="M37.44 11.72A21 21 0 0 1 46.85 17.15" stroke="#ffffff" stroke-opacity="0.26"/><path d="M52.28 26.56A21 21 0 0 1 52.28 37.44" stroke="#ffffff" stroke-opacity="0.38"/><path d="M46.85 46.85A21 21 0 0 1 37.44 52.28" stroke="#ffffff" stroke-opacity="0.52"/><path d="M26.56 52.28A21 21 0 0 1 17.15 46.85" stroke="#ffffff" stroke-opacity="0.66"/><path d="M11.72 37.44A21 21 0 0 1 11.72 26.56" stroke="#ffffff" stroke-opacity="0.82"/><path d="M17.15 17.15A21 21 0 0 1 26.56 11.72" stroke="url(#og-foot)"/></g><circle cx="32" cy="32" r="6.5" fill="url(#og-foot)"/></svg>
+            ORGINTEL
+          </a>
+          <p>A multi-tenant governance platform that measures, predicts and verifies organisational performance, one quarter at a time.</p>
+        </div>
+        <div>
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="index.html?tab=dashboard">Executive dashboard</a></li>
+            <li><a href="index.html?tab=pipeline">Data pipeline</a></li>
+            <li><a href="index.html?tab=ml-risk">Risk &amp; trends</a></li>
+            <li><a href="index.html?tab=ai-rag">Policy copilot</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5>Explore</h5>
+          <ul>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#features">Capabilities</a></li>
+            <li><a href="#ogpi">The OGPI index</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5>Account</h5>
+          <ul>
+            <li><a href="index.html?auth=signin">Sign in</a></li>
+            <li><a href="index.html?auth=signup">Create account</a></li>
+            <li><a href="index.html?guide=true">Guided tour</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>&copy; <span id="footer-year">2026</span> ORGINTEL &middot; v3.0</span>
+        <span>Figures on this page use the built-in demo organisation.</span>
+      </div>
+      <div class="wordmark" aria-hidden="true">ORGINTEL</div>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement;
+
+    /* ---------- Demo data (mirrors the app's CloudScale Technologies tenant) ---------- */
+    const DIMS = [
+      { name: 'People & HR', short: 'People', w: 20, raw: 'attrition 13.4%', q2: 66.4, q3: 84.6, c: '#4c8dff', d: 'Attrition, key-talent retention, training hours, engagement and leadership diversity.' },
+      { name: 'Finance & Budget', short: 'Finance', w: 20, raw: 'budget variance 4.8%', q2: 72.7, q3: 86.4, c: '#2fbf8f', d: 'Budget variance, CapEx efficiency, governance ROI and cost-per-hire.' },
+      { name: 'Project & Execution', short: 'Execution', w: 20, raw: '7 delayed projects', q2: 70.9, q3: 85.8, c: '#f2b84b', d: 'On-time milestones, high-risk delayed projects, SLA compliance and delivery velocity.' },
+      { name: 'Customer & Stakeholder', short: 'Customer', w: 15, raw: 'CSAT 81%', q2: 75.1, q3: 86.7, c: '#f78c6b', d: 'CSAT, NPS, major client escalations and average resolution time.' },
+      { name: 'Risk & Compliance', short: 'Compliance', w: 15, raw: 'audit index 83', q2: 75.9, q3: 86.4, c: '#f0617a', d: 'Compliance audit index, open vulnerabilities, regulatory breaches and policy attestation.' },
+      { name: 'Executive & Strategic', short: 'Strategy', w: 10, raw: 'OKR alignment 78%', q2: 77.4, q3: 86.7, c: '#8ea0ff', d: 'OKR alignment, board action closure and quarterly innovation velocity.' }
+    ];
+    const TREND = [87.0, 85.8, 85.1, 87.4, 86.8, 83.9, 84.9, 89.2, 86.7, 72.4, 86.0];
+    const QLAB = ["Q1 '24", 'Q2', 'Q3', 'Q4', "Q1 '25", 'Q2', 'Q3', 'Q4', "Q1 '26", "Q2 '26", "Q3 '26"];
+    const band = v => v >= 80 ? 'var(--ok)' : v >= 65 ? 'var(--warn)' : 'var(--risk)';
+    const ogpi = s => s.reduce((a, v, i) => a + v * DIMS[i].w / 100, 0);
+
+    /* ---------- Hero chart ---------- */
+    const path = (P) => P.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const resizers = [];
+    (() => {
+      const el = $('#hero-chart'), svg = $('svg', el);
+      const lo = 50, hi = 94;
+      const N = TREND.map((v, i) => [0.04 + i / (TREND.length - 1) * 0.92, 1 - (v - lo) / (hi - lo)]);
+      N.forEach((p, i) => {
+        const q = document.createElement('span');
+        q.className = 'q' + (i === 0 ? ' first keep' : i === N.length - 1 ? ' end keep' : i === 8 ? ' keep' : '');
+        q.style.cssText = `left:${p[0] * 100}%;--k:${i}`; q.textContent = QLAB[i]; el.appendChild(q);
+        const n = document.createElement('div');
+        n.className = 'pt'; n.style.cssText = `left:${p[0] * 100}%;top:${p[1] * 100}%;--k:${i}`;
+        if (i === 9) { n.classList.add('key', 'dip'); n.style.setProperty('--c', 'var(--risk)'); n.innerHTML = `<span class="note"><b>72.4 &middot; flagged</b>Attrition spike detected</span>`; }
+        if (i === 10) { n.classList.add('key', 'last'); n.style.setProperty('--c', 'var(--ok)'); n.innerHTML = `<span class="note"><b>86.0 &middot; verified</b>+13.6 after intervention</span>`; }
+        el.appendChild(n);
+      });
+      resizers.push(() => {
+        const w = el.clientWidth, h = el.clientHeight, P = N.map(p => [p[0] * w, p[1] * h]);
+        svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        $('.trace', el).setAttribute('d', path(P));
+        $('.area', el).setAttribute('d', path(P) + ` L${P.at(-1)[0]} ${h} L${P[0][0]} ${h} Z`);
+      });
+    })();
+
+    /* ---------- Ticker ---------- */
+    (() => {
+      const html = DIMS.map(d => `<div class="ticker-item"><b>${d.name}</b><span class="w">${d.w}%</span><span>${d.raw}</span></div>`).join('');
+      $('#ticker').innerHTML = html + html + html + html;
+    })();
+
+    /* ---------- OGPI dimension list ---------- */
+    $('#dims').innerHTML = DIMS.map((d, i) => `
+      <div class="dim" data-reveal style="--c:${d.c};--v:${d.q3 / 100}">
+        <span class="wt">${d.w}%</span><h4>${d.name}</h4><span class="sc">${d.q3.toFixed(1)}</span>
+        <p>${d.d}</p><div class="meter"><i></i></div>
+      </div>`).join('');
+
+    /* ---------- Manifesto: split into words ---------- */
+    const manifesto = $('#manifesto');
+    manifesto.innerHTML = manifesto.textContent.trim().split(/\s+/).map(w => {
+      const hl = /^\*.*\*$/.test(w);
+      return `<span class="w${hl ? ' hl' : ''}">${w.replace(/\*/g, '')}</span>`;
+    }).join(' ');
+    const words = $$('.w', manifesto);
+
+    /* ---------- Reveal on scroll ---------- */
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in'); io.unobserve(e.target);
+      const c = e.target.querySelector('[data-count]');
+      if (c) countUp(c);
+    }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    $$('[data-reveal]').forEach(el => io.observe(el));
+
+    function countUp(el) {
+      const to = +el.dataset.count; if (reduced) return;
+      const t0 = performance.now(), dur = 1400;
+      (function tick(t) { const k = clamp((t - t0) / dur); el.textContent = Math.round(ease(k) * to); if (k < 1) requestAnimationFrame(tick); })(t0);
+    }
+
+    /* ---------- Film: build rows ---------- */
+    const rowsEl = $('#f-rows');
+    rowsEl.innerHTML = DIMS.map(d => `
+      <div class="row" style="--c:${d.c}">
+        <span class="name"><span class="l">${d.name}</span><span class="s">${d.short}</span><small>weight ${d.w}%</small></span>
+        <span class="cell"><span class="raw">${d.raw}</span><span class="bar"><i></i></span></span>
+        <span class="score">0</span><i class="fas fa-check check"></i>
+      </div>`).join('');
+    const rows = $$('.row', rowsEl).map(r => ({ el: r, raw: $('.raw', r), bar: $('.bar', r), fill: $('.bar i', r), score: $('.score', r), check: $('.check', r) }));
+    const F = {
+      film: $('.film'), stage: $('#stage'), caps: $$('.cap'), dots: $$('.rail-dot'),
+      q: $('#f-q'), state: $('#f-state'), ring: $('#f-ring'), ringFg: $('#f-ring .fg'), og: $('#f-ogpi'),
+      spark: $('#f-spark'), sa: $('#f-spark .a'), sb: $('#f-spark .b'), sc: $('#f-spark .c'), tag: $('#f-spark-tag'),
+      chipRisk: $('#f-chip-risk'), chipOk: $('#f-chip-ok'), policy: $('#f-policy'), ptext: $('#f-policy-text'), panel: $('.panel')
+    };
+    // sparkline paths: history, the drop, the recovery
+    resizers.push(() => {
+      const svg = $('svg', F.spark), w = svg.clientWidth || 200, h = 56, lo = 68, hi = 92;
+      const P = TREND.map((v, i) => [2 + i / (TREND.length - 1) * (w - 4), h - 4 - (v - lo) / (hi - lo) * (h - 8)]);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      F.sa.setAttribute('d', path(P.slice(0, 9))); F.sb.setAttribute('d', path(P.slice(8, 10))); F.sc.setAttribute('d', path(P.slice(9, 11)));
+    });
+    const fit = () => resizers.forEach(f => f());
+    fit();
+    const POLICY = 'Approve emergency retention bonuses for key engineering talent. Attrition is 13.4% against an 8.0% target and 7 projects are already delayed. Projected recovery: +5.2 OGPI points by Q3.';
+    const STATES = ['Ingesting', 'Scoring', 'Anomaly detected', 'Drafting policy', 'Verifying Q3'];
+    const STATE_C = ['var(--accent)', 'var(--accent)', 'var(--risk)', 'var(--accent)', 'var(--ok)'];
+    const seg = (p, a, b) => clamp((p - a) / (b - a));
+
+    function renderFilm(p) {
+      const c = clamp(p) * 5, idx = Math.min(4, Math.floor(c));
+      const t = n => seg(c, n + 0.08, n + 0.8);           // per-chapter progress with a hold at each end
+      const t1 = t(0), t2 = t(1), t3 = t(2), t4 = t(3), t5 = t(4);
+
+      F.stage.style.setProperty('--film', p.toFixed(4));
+      F.panel.style.setProperty('--tilt', (1 - seg(p, 0, 0.12)).toFixed(3));
+      F.caps.forEach((el, i) => { el.classList.toggle('on', i === idx); el.classList.toggle('past', i < idx); });
+      F.dots.forEach((el, i) => { el.classList.toggle('done', i <= idx); el.classList.toggle('on', i === idx); });
+      F.state.textContent = STATES[idx]; F.state.style.setProperty('--sc', STATE_C[idx]);
+
+      const scores = [];
+      rows.forEach((r, i) => {
+        const appear = ease(clamp(t1 * 7.5 - i));             // 01 rows stream in
+        r.el.style.opacity = appear; r.el.style.transform = `translateX(${(1 - appear) * -14}px)`;
+        const chk = clamp(t1 * 7.5 - i - 1.2); r.check.style.opacity = chk; r.check.style.transform = `scale(${0.4 + 0.6 * chk})`;
+        const k = ease(clamp(t2 * 1.5 - i * 0.08));           // 02 raw values become scores
+        r.raw.style.opacity = 1 - clamp(t2 * 4 - i * 0.2); r.bar.style.opacity = clamp(t2 * 4 - i * 0.2);
+        const v = lerp(DIMS[i].q2, DIMS[i].q3, ease(t5)) * k; // 05 recovery
+        scores.push(v);
+        r.fill.style.transform = `scaleX(${v / 100})`;
+        r.fill.style.background = k > 0.98 ? band(v) : DIMS[i].c;
+        r.score.style.opacity = k; r.score.textContent = v.toFixed(0);
+      });
+      const flagged = t3 > 0.12 && t5 < 0.6;                  // 03 anomaly
+      rows[0].el.classList.toggle('flag', flagged);
+      rows[0].check.className = 'fas check ' + (flagged ? 'fa-triangle-exclamation' : 'fa-check');
+
+      const o = ogpi(scores);
+      F.ring.style.opacity = clamp(t2 * 3);
+      F.ringFg.style.strokeDashoffset = 100 - o;
+      F.ring.style.setProperty('--rc', band(o));
+      F.og.textContent = o.toFixed(1);
+
+      F.spark.style.opacity = clamp(t3 * 4);
+      F.sa.style.strokeDashoffset = 1 - ease(seg(t3, 0, 0.55));
+      F.sb.style.strokeDashoffset = 1 - ease(seg(t3, 0.5, 0.85));
+      F.sc.style.strokeDashoffset = 1 - ease(seg(t5, 0.25, 0.8));
+      F.tag.textContent = t5 > 0.8 ? 'recovered' : t3 > 0.8 ? 'drop −14.3' : 'trend';
+      F.tag.style.color = t5 > 0.8 ? 'var(--ok)' : t3 > 0.8 ? 'var(--risk)' : '';
+      const risk = clamp(seg(t3, 0.7, 1) - seg(t5, 0.4, 0.6));
+      F.chipRisk.style.opacity = risk; F.chipRisk.style.transform = `translateY(${(1 - risk) * 8}px)`;
+      const ok = seg(t5, 0.75, 1);
+      F.chipOk.style.opacity = ok; F.chipOk.style.transform = `translateY(${(1 - ok) * 8}px)`;
+
+      const pin = ease(seg(t4, 0, 0.25)), pout = ease(seg(t5, 0.05, 0.35)); // 04 policy card
+      F.policy.style.opacity = pin * (1 - pout);
+      F.policy.style.transform = `translateY(${(1 - pin) * 40 + pout * 30}px) scale(${0.96 + 0.04 * pin - 0.06 * pout})`;
+      F.ptext.textContent = POLICY.slice(0, Math.round(POLICY.length * seg(t4, 0.2, 0.82)));
+      F.policy.classList.toggle('done', t4 > 0.92);
+
+      const q3 = t5 > 0.18;                                    // 05 quarter rolls over
+      F.q.textContent = q3 ? '2026 · Q3' : '2026 · Q2'; F.q.classList.toggle('flip', q3);
+    }
+
+    /* ---------- Scroll loop ---------- */
+    const nav = $('#main-nav'), links = $$('.nav-links a[href^="#"]');
+    const sections = links.map(a => $(a.getAttribute('href')));
+    let target = 0, shown = 0, lastY = scrollY, ticking = false;
+
+    function measure() {
+      const y = scrollY, vh = innerHeight;
+      root.style.setProperty('--page', clamp(y / (document.documentElement.scrollHeight - vh)).toFixed(4));
+      root.style.setProperty('--hero', clamp(y / vh).toFixed(3));
+      nav.classList.toggle('scrolled', y > 24);
+      if (!nav.classList.contains('open')) nav.classList.toggle('hide', y > lastY && y > vh * 0.6);
+      lastY = y;
+
+      const fr = F.film.getBoundingClientRect();
+      target = clamp(-fr.top / (fr.height - vh));
+
+      const mr = manifesto.getBoundingClientRect();
+      const mp = clamp((vh * 0.85 - mr.top) / (mr.height + vh * 0.35));
+      words.forEach((w, i) => w.classList.toggle('lit', i / words.length < mp));
+
+      let cur = -1;
+      sections.forEach((s, i) => { if (s && s.getBoundingClientRect().top < vh * 0.4) cur = i; });
+      links.forEach((a, i) => a.classList.toggle('active', i === cur));
+    }
+    function frame() {
+      shown = reduced ? target : lerp(shown, target, 0.14);
+      if (Math.abs(shown - target) < 0.0004) shown = target;
+      renderFilm(shown);
+      if (shown !== target) requestAnimationFrame(frame); else ticking = false;
+    }
+    function onScroll() { measure(); if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', () => { fit(); onScroll(); });
+    measure(); shown = target; renderFilm(shown);
+
+    /* ---------- Pointer: ambient light, card spotlights, button sheen ---------- */
+    if (matchMedia('(pointer: fine)').matches) {
+      addEventListener('pointermove', e => {
+        root.style.setProperty('--mx', (e.clientX / innerWidth * 100).toFixed(1));
+        root.style.setProperty('--my', (e.clientY / innerHeight * 100).toFixed(1));
+      }, { passive: true });
+      $$('.tile, .plan').forEach(el => el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--sx', e.clientX - r.left + 'px'); el.style.setProperty('--sy', e.clientY - r.top + 'px');
+      }));
+      $$('.btn').forEach(el => el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--bx', e.clientX - r.left + 'px'); el.style.setProperty('--by', e.clientY - r.top + 'px');
+      }));
+    }
+
+    /* ---------- Mobile menu ---------- */
+    const toggle = $('#nav-toggle');
+    const setMenu = open => {
+      nav.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open);
+      toggle.innerHTML = `<i class="fas fa-${open ? 'xmark' : 'bars'}"></i>`;
+    };
+    toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+    $$('.nav-links a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+    addEventListener('click', e => { if (!e.target.closest('#main-nav')) setMenu(false); });
+
+    $('#footer-year').textContent = new Date().getFullYear();
+
+    /* ---------- Existing session: greet the signed-in user ---------- */
+    try {
+      const raw = localStorage.getItem('ORGINTEL_SAAS_ACTIVE_USER');
+      const user = raw && JSON.parse(raw);
+      if (user && user.name) {
+        const btn = $('#nav-signin');
+        btn.textContent = '';
+        const ico = document.createElement('i'); ico.className = 'fas fa-user-check';
+        btn.append(ico, ' ' + String(user.name).split(' ')[0]);
+        btn.href = 'index.html';
+        const m = $('#nav-signin-mobile');
+        m.textContent = 'Open workspace'; m.href = 'index.html';
+      }
+    } catch (e) {}
+  })();
+  </script>
+</body>
+</html>
